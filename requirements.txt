@@ -1,0 +1,11 @@
+fastapi==0.139.0
+uvicorn==0.51.0
+httpx2==2.7.0
+numpy==2.5.1
+pandas==3.0.3
+scipy==1.18.0
+lifelines==0.30.0
+pyarrow==25.0.0
+duckdb==1.5.4
+python-multipart==0.0.32
+python-dotenv==1.2.2

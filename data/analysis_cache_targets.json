@@ -1,0 +1,106 @@
+{
+  "description": "Seed targets for precomputing high-value Breast Cancer Atlas analysis responses.",
+  "notes": [
+    "These are literature-informed cache seeds, not subtype classifiers.",
+    "The API still computes uncached genes, signatures, and mutation-filtered queries on demand.",
+    "Normal-like is biologically less stable than the other intrinsic subtypes, so its seed list is conservative."
+  ],
+  "sources": [
+    "https://www.nature.com/articles/s41523-023-00589-0",
+    "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0158259",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3487945/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC3916982/"
+  ],
+  "global_genes": [
+    "TP53",
+    "PIK3CA",
+    "ERBB2",
+    "ESR1",
+    "PGR",
+    "BRCA1",
+    "BRCA2",
+    "PTEN",
+    "AKT1",
+    "CCND1",
+    "MYC",
+    "EGFR",
+    "MKI67"
+  ],
+  "subtype_genes": {
+    "LumA": [
+      "ESR1",
+      "PGR",
+      "FOXA1",
+      "GATA3",
+      "XBP1",
+      "BCL2",
+      "MLPH",
+      "TFF1",
+      "KRT8",
+      "KRT18"
+    ],
+    "LumB": [
+      "MKI67",
+      "AURKA",
+      "CCNB1",
+      "CCNE1",
+      "BIRC5",
+      "UBE2C",
+      "MYBL2",
+      "TOP2A",
+      "CDC20",
+      "ESR1"
+    ],
+    "HER2": [
+      "ERBB2",
+      "GRB7",
+      "STARD3",
+      "PGAP3",
+      "MIEN1",
+      "FGFR4",
+      "TOP2A",
+      "ERBB3",
+      "EGFR",
+      "PIK3CA"
+    ],
+    "Basal-like": [
+      "EGFR",
+      "KRT5",
+      "KRT14",
+      "KRT17",
+      "FOXC1",
+      "TP63",
+      "CDH3",
+      "MIA",
+      "CAV1",
+      "BRCA1"
+    ],
+    "Normal": [
+      "KRT5",
+      "KRT14",
+      "KRT17",
+      "EGFR",
+      "ACTA2",
+      "VIM",
+      "CAV1",
+      "CAV2",
+      "DCN",
+      "LUM"
+    ]
+  },
+  "protein_priority_genes": [
+    "ERBB2",
+    "EGFR",
+    "ESR1",
+    "PGR",
+    "PIK3CA",
+    "PTEN",
+    "AKT1",
+    "BRCA1",
+    "BRCA2",
+    "CCND1",
+    "MYC",
+    "TOP2A",
+    "MKI67"
+  ]
+}

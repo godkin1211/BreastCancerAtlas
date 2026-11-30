@@ -1,0 +1,17 @@
+entities:
+  sample_id:
+    description: Stable cohort sample identifier used to align clinical, expression, and pathway tables.
+    dtype: string
+  canonical_subtype:
+    description: Harmonized subtype used across patient and cell-line views.
+    dtype: categorical
+    allowed_values: [LumA, LumB, HER2, Basal-like, Normal, Unassigned/Unknown]
+  overall_stage:
+    description: Harmonized overall stage label.
+    dtype: categorical
+  os_months:
+    description: Overall survival time in months.
+    dtype: float
+  os_event:
+    description: Overall survival event indicator where 1 denotes an event.
+    dtype: boolean_numeric

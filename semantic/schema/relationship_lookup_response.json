@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RelationshipLookupResponse",
+  "type": "object",
+  "required": ["query_gene", "dataset", "subtype", "ccle_subtype", "target_modality", "result", "warnings"],
+  "properties": {
+    "query_gene": { "type": "string" },
+    "dataset": { "type": "string" },
+    "subtype": { "type": "string" },
+    "ccle_subtype": { "type": "string" },
+    "target_modality": { "enum": ["gene_expression", "protein_expression"] },
+    "result": {
+      "type": "object",
+      "required": [
+        "pathway_membership",
+        "string_neighbors",
+        "knocktf_regulators",
+        "knocktf_targets",
+        "chip_atlas_regulators",
+        "chip_atlas_targets",
+        "cytosig_cytokine_response",
+        "ccle_drugs",
+        "depmap_dependency",
+        "protein_products",
+        "rna_rna_interactions",
+        "rna_protein_interactions",
+        "protein_protein_interactions",
+        "protein_rna_interactions",
+        "dgidb_interactions",
+        "therapeutic_strategy"
+      ]
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

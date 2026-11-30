@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StageResponse",
+  "type": "object",
+  "required": ["request", "cohort_definition", "data_sources", "method", "result", "warnings"],
+  "properties": {
+    "request": { "type": "object" },
+    "cohort_definition": { "type": "object" },
+    "data_sources": { "type": "array", "items": { "type": "string" } },
+    "method": { "type": "object" },
+    "result": {
+      "type": "object",
+      "required": ["groups", "p_value", "confidence"],
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "n", "median", "q1", "q3", "minimum", "maximum", "values"],
+            "properties": {
+              "label": { "type": "string" },
+              "n": { "type": "integer" },
+              "median": { "type": "number" },
+              "q1": { "type": "number" },
+              "q3": { "type": "number" },
+              "minimum": { "type": "number" },
+              "maximum": { "type": "number" },
+              "values": { "type": "array", "items": { "type": "number" } }
+            }
+          }
+        },
+        "p_value": { "type": "number" },
+        "confidence": {
+          "type": "object",
+          "required": ["level", "reasons"],
+          "properties": {
+            "level": { "enum": ["high", "medium", "low"] },
+            "reasons": { "type": "array", "items": { "type": "string" } },
+            "sample_count": { "type": ["integer", "null"] },
+            "top_fdr": { "type": ["number", "null"] }
+          }
+        }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

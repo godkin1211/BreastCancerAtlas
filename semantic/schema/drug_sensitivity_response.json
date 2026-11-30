@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DrugSensitivityResponse",
+  "type": "object",
+  "required": ["request", "cohort_definition", "data_sources", "method", "result", "statistics", "warnings"],
+  "properties": {
+    "request": { "type": "object" },
+    "cohort_definition": { "type": "object" },
+    "data_sources": { "type": "array", "items": { "type": "string" } },
+    "method": { "type": "object" },
+    "result": { "$ref": "#/$defs/result_block" },
+    "statistics": { "type": "object" },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "row": {
+      "type": "object",
+      "required": ["name", "entity_type", "direction"],
+      "properties": {
+        "name": { "type": "string" },
+        "entity_type": { "type": "string" },
+        "r": { "type": ["number", "null"] },
+        "p_value": { "type": ["number", "null"] },
+        "fdr": { "type": ["number", "null"] },
+        "n": { "type": ["integer", "null"] },
+        "direction": { "enum": ["positive", "negative", "neutral", null] },
+        "support_note": { "type": ["string", "null"] },
+        "is_druggable": { "type": "boolean" },
+        "drugs": { "type": "array", "items": { "type": "string" } },
+        "interaction_tier": { "type": ["string", "null"] },
+        "replication_status": {
+          "enum": ["replicated", "partial", "discordant", "not_replicated", "single_dataset", null]
+        },
+        "replicated_in_datasets": { "type": "array", "items": { "type": "string" } },
+        "tested_in_datasets": { "type": "array", "items": { "type": "string" } },
+        "consensus_tier": {
+          "enum": ["strong", "moderate", "weak", "discordant", "single_dataset", null]
+        },
+        "consensus_score": { "type": ["number", "null"] },
+        "consensus_support_fraction": { "type": ["number", "null"] },
+        "consensus_mean_abs_r": { "type": ["number", "null"] }
+      }
+    },
+    "result_block": {
+      "type": "object",
+      "required": ["top_positive", "top_negative", "total_results", "confidence"],
+      "properties": {
+        "top_positive": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "top_negative": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "full_results": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "total_results": { "type": "integer" },
+        "interpretation": { "type": "string" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "consensus_summary": { "$ref": "#/$defs/consensus" }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "required": ["level", "reasons"],
+      "properties": {
+        "level": { "enum": ["high", "medium", "low"] },
+        "reasons": { "type": "array", "items": { "type": "string" } },
+        "sample_count": { "type": ["integer", "null"] },
+        "top_fdr": { "type": ["number", "null"] }
+      }
+    },
+    "consensus": {
+      "type": "object",
+      "properties": {
+        "available": { "type": "boolean" },
+        "strong": { "type": "integer" },
+        "moderate": { "type": "integer" },
+        "weak": { "type": "integer" },
+        "discordant": { "type": "integer" },
+        "single_dataset": { "type": "integer" }
+      }
+    }
+  }
+}

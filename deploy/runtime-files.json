@@ -1,0 +1,38 @@
+{
+  "required": [
+    "data/interactions.csv",
+    "data/Breast Cancer Drugs.csv",
+    "data/Full_Gene_List.csv",
+    "data/protein_zscores_TCGA.csv",
+    "data/omnipath_cytosig_signature.tsv",
+    "data/chip_atlas/manifest.json",
+    "data/chip_atlas/target_genes_analysis.json",
+    "artifacts/relationships.duckdb",
+    "artifacts/source_bundle_20260820_manifest.json",
+    "artifacts/tp53_mutation_manifest.json",
+    "artifacts/fda_drugsatfda_manifest.json",
+    "artifacts/parquet/tcga_expression.parquet",
+    "artifacts/parquet/tcga_clinical.parquet",
+    "artifacts/parquet/tcga_pathways.parquet",
+    "artifacts/parquet/tcga_proteomics.parquet",
+    "artifacts/parquet/tcga_protein_pathways.parquet",
+    "artifacts/parquet/metabric_expression.parquet",
+    "artifacts/parquet/metabric_clinical.parquet",
+    "artifacts/parquet/metabric_pathways.parquet",
+    "artifacts/parquet/ccle_expression.parquet",
+    "artifacts/parquet/ccle_drug_sensitivity.parquet",
+    "artifacts/parquet/ccle_metadata.parquet",
+    "artifacts/parquet/ccle_dependency_scores.parquet",
+    "artifacts/parquet/ccle_dependency_metadata.parquet",
+    "artifacts/parquet/prism_drug_metadata.parquet",
+    "artifacts/parquet/fda_drug_approvals.parquet",
+    "artifacts/parquet/tp53_variant_events.parquet"
+  ],
+  "optional": [
+    "data/chip_atlas/README.md",
+    "data/omnipath_cytosig_README.md",
+    "data/string/README.md",
+    "artifacts/chip_atlas_expansion_validation.json",
+    "artifacts/dataset_manifest.runtime.json"
+  ]
+}

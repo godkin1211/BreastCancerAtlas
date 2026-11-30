@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gene Set Analysis Response",
+  "type": "object",
+  "required": [
+    "request",
+    "cohort_definition",
+    "target_resolution",
+    "similarity",
+    "input_interactions",
+    "shared_tf_evidence",
+    "shared_rbp_evidence",
+    "survival",
+    "pathway_enrichment",
+    "shared_drug_sensitivity",
+    "multi_target_drugs",
+    "omitted_analyses",
+    "warnings"
+  ],
+  "properties": {
+    "request": { "type": "object" },
+    "cohort_definition": { "type": "object" },
+    "target_resolution": {
+      "type": "object",
+      "required": ["requested_items", "resolved_items", "missing_items", "unusable_items"]
+    },
+    "similarity": {
+      "type": "object",
+      "required": ["distance_metric", "cluster_method", "pairwise", "points", "clusters", "cluster_center_distances", "similar_features"],
+      "properties": {
+        "similar_features": {
+          "type": "object",
+          "required": ["method", "support_threshold_rho", "minimum_shared_target_count", "shared_results", "by_target"]
+        }
+      }
+    },
+    "input_interactions": {
+      "type": "object",
+      "required": ["nodes", "edges", "edge_count", "isolated_targets", "interaction_types", "evidence_sources", "scope"]
+    },
+    "shared_rbp_evidence": {
+      "type": "object",
+      "required": ["available", "status", "query_scope", "query_genes", "minimum_query_count", "results", "total_count", "returned_count", "limit", "warnings", "interpretation", "ranking", "pairwise_edges"],
+      "properties": {
+        "pairwise_edges": { "type": "array", "items": {
+          "type": "object",
+          "required": ["source", "target", "shared_rbp_count", "shared_rbps"],
+          "properties": {
+            "shared_rbp_count": { "type": "integer", "minimum": 1 },
+            "shared_rbps": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } }
+          }
+        } },
+        "minimum_query_count": { "const": 2 },
+        "results": { "type": "array", "items": {
+          "type": "object",
+          "required": ["protein_gene", "matched_query_count", "matched_queries", "source_count", "sources", "evidence_count", "evidence"],
+          "properties": {
+            "matched_query_count": { "type": "integer", "minimum": 2 },
+            "matched_queries": { "type": "array", "minItems": 2, "uniqueItems": true }
+          }
+        } }
+      }
+    },
+    "shared_tf_evidence": {
+      "type": "object",
+      "required": ["available", "evidence_source", "evidence_type", "query_scope", "query_genes", "minimum_query_count", "query_tfs", "queries_without_tf_evidence", "available_tf_count", "available_tfs", "source_metadata", "upstream", "downstream", "warnings", "interpretation", "ranking"],
+      "properties": {
+        "available": { "type": "boolean" },
+        "minimum_query_count": { "const": 2 },
+        "upstream": { "$ref": "#/$defs/shared_tf_direction" },
+        "downstream": { "$ref": "#/$defs/shared_tf_direction" }
+      }
+    },
+    "survival": {
+      "type": "object",
+      "required": ["request", "results", "requested_count", "tested_count", "fdr_threshold", "fdr_family_size", "method_version", "data_fingerprint", "cache_counts", "interpretation"],
+      "properties": {
+        "results": { "type": "array", "items": {
+          "type": "object",
+          "required": ["gene", "request", "status", "sample_count", "event_count", "log_rank_p_value", "fdr", "hazard_ratio", "hazard_ratio_ci", "cache_status", "warnings", "reason"],
+          "properties": { "status": { "enum": ["tested", "unavailable"] } }
+        } }
+      }
+    },
+    "pathway_enrichment": { "type": "object" },
+    "shared_drug_sensitivity": { "type": "object" },
+    "multi_target_drugs": { "type": "object" },
+    "omitted_analyses": { "type": "array", "items": { "type": "string" } },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "interpretation": { "type": "object" }
+  },
+  "$defs": {
+    "shared_tf_direction": {
+      "type": "object",
+      "required": ["status", "results", "total_count", "returned_count", "limit"],
+      "properties": {
+        "status": { "enum": ["ok", "no_shared_matches", "insufficient_query_tfs", "unavailable"] },
+        "total_count": { "type": "integer", "minimum": 0 },
+        "returned_count": { "type": "integer", "minimum": 0 },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["gene", "matched_query_count", "matched_queries", "min_pair_experiments", "pair_experiment_sum", "evidence"],
+            "properties": {
+              "matched_query_count": { "type": "integer", "minimum": 2 },
+              "matched_queries": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

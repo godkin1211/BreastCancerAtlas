@@ -1,0 +1,166 @@
+{
+  "platform_name": "Breast Cancer Atlas",
+  "purpose": "Integrated breast cancer query platform for co-expression, pathway correlation, survival, stage association, drug sensitivity, and druggability annotation.",
+  "runtime_profile": {
+    "deployment": "vm-resident-service",
+    "query_model": "preloaded matrices plus in-memory cache",
+    "agent_access": [
+      "OpenAPI JSON from FastAPI",
+      "semantic/schema/*.json",
+      "semantic/subtype_mapping.json",
+      "artifacts/metadata.duckdb (optional build output)"
+    ]
+  },
+  "clinical_guardrails": {
+    "research_use_only": "Research use only. Not for diagnosis, prognosis, or treatment selection.",
+    "patient_subtype_note": "Patient subtype labels are transcriptomic canonical groups harmonized from source PAM50-like labels. They should not be read as pathology receptor-status calls.",
+    "cell_line_subtype_note": "CCLE subtype labels are heuristic cell-line subtype proxies aligned to patient-style labels. They are not pathology assay calls.",
+    "drug_panel_note": "CCLE drug output is an exploratory expression-versus-AUC association panel and should not be read as direct target-actionability or predicted patient response.",
+    "druggability_note": "DGIdb interaction coverage is annotation support, not clinical actionability.",
+    "fda_note": "FDA Verified requires an exact normalized Drugs@FDA brand-name, active-ingredient, or derived base-ingredient match. Not verified means unknown, not confirmed unapproved.",
+    "cytosig_note": "CytoSig rows are generic human consensus cytokine perturbation signatures. Signature scores are not p-values, dose-response estimates, or breast-cancer-subtype-specific observations.",
+    "chip_atlas_note": "ChIP-Atlas rows summarize generic-human ChIP binding near target TSSs for available hg38 Target Genes antigens (TFs and others), without a breast-cancer panel restriction. Binding does not establish activation, repression, functional regulation, or breast-cancer-subtype specificity."
+  },
+  "datasets": [
+    {
+      "name": "TCGA",
+      "kind": "patient_cohort",
+      "modalities": ["clinical", "gene_expression", "pathway_scores"],
+      "provenance": {
+        "source_portal": "cBioPortal-derived local export",
+        "source_version": null,
+        "download_date": null
+      }
+    },
+    {
+      "name": "METABRIC",
+      "kind": "patient_cohort",
+      "modalities": ["clinical", "gene_expression", "pathway_scores"],
+      "provenance": {
+        "source_portal": "cBioPortal-derived local export",
+        "source_version": null,
+        "download_date": null
+      }
+    },
+    {
+      "name": "CCLE",
+      "kind": "cell_line_cohort",
+      "modalities": ["cell_line_metadata", "gene_expression", "drug_sensitivity"],
+      "provenance": {
+        "source_portal": "CCLE / DepMap-derived local export",
+        "source_version": null,
+        "download_date": null
+      }
+    },
+    {
+      "name": "DGIdb-derived interactions",
+      "kind": "knowledge_base",
+      "modalities": ["gene_drug_interactions"],
+      "provenance": {
+        "source_portal": "DGIdb-derived local interaction table",
+        "source_version": null,
+        "download_date": null
+      }
+    },
+    {
+      "name": "OmniPath / CytoSig",
+      "kind": "knowledge_base",
+      "modalities": ["cytokine_perturbation_consensus_signatures"],
+      "provenance": {
+        "source_portal": "CytoSig core signature matrix exposed through the OmniPath/pypath annotation resource",
+        "source_version": "signature.centroid; sha256 60a3152afe429a7dbb41fa0597ab9730141ce858af16a35f7063e64bfc239bde",
+        "download_date": "2026-08-03",
+        "license": "CytoSig License / GPLv3 upstream; see data/omnipath_cytosig_README.md"
+      }
+    },
+    {
+      "name": "ChIP-Atlas Target Genes",
+      "kind": "knowledge_base",
+      "modalities": ["tf_binding_near_tss"],
+      "tf_count": 1765,
+      "antigen_count": 1765,
+      "source_antigen_count": 1766,
+      "source_antigen_class": "TFs and others",
+      "selection_mode": "all_available_target_genes_antigens",
+      "unavailable_antigens": [{"antigen": "FOXD3", "http_status": 404}],
+      "tf_target_count": 10698187,
+      "genome_build": "hg38",
+      "tss_window_kb": 5,
+      "context_scope": "generic_human",
+      "provenance": {
+        "source_portal": "ChIP-Atlas Target Genes",
+        "source_version": "hg38; TSS +/-5 kb",
+        "download_date": "2026-09-30",
+        "source_url": "https://chip-atlas.org/target_genes",
+        "sha256": "d66043935be822c96687bfb976ce0dbb53c2dc670b69e99ea25431418d7a4ec0",
+        "license": "CC-BY-4.0"
+      }
+    },
+    {
+      "name": "FDA Drugs@FDA",
+      "kind": "regulatory_database",
+      "modalities": ["drug_approval_verification"],
+      "snapshot_date": "2026-08-28",
+      "provenance": {
+        "source_portal": "FDA Drugs@FDA",
+        "source_url": "https://www.fda.gov/drugs/drug-approvals-and-databases/drugsfda-data-files",
+        "download_date": "2026-09-01",
+        "sha256": "2e639056285235b63b4071dfb90f4f4f505a19f66d1f6b790b03e3b7bce9e143",
+        "license": "U.S. Government public data"
+      }
+    }
+  ],
+  "semantic_contracts": [
+    "correlation_request",
+    "correlation_response",
+    "gene_set_request",
+    "gene_set_response",
+    "source_network_response",
+    "evidence_annotation_request",
+    "evidence_annotation_response",
+    "drug_sensitivity_response",
+    "survival_response",
+    "stage_response",
+    "druggability_response",
+    "correlation_scatter_response",
+    "target_expression_overview_response",
+    "relationship_lookup_response",
+    "browse_subtype_response"
+  ],
+  "panel_readiness": {
+    "trusted": [
+      {
+        "panel": "gene_gene",
+        "label": "Gene-Gene Correlation",
+        "reason": "Recovers canonical breast cancer marker structure and is the most biologically stable output in the current build."
+      },
+      {
+        "panel": "gene_pathway",
+        "label": "Gene-Pathway Correlation",
+        "reason": "Broad pathway programs are informative, though narrow mechanistic interpretation remains conservative."
+      },
+      {
+        "panel": "gene_drug",
+        "label": "CCLE Drug Sensitivity",
+        "reason": "Useful as an exploratory in vitro association panel when small-sample warnings are respected."
+      }
+    ],
+    "experimental": [
+      {
+        "panel": "survival",
+        "label": "Survival Analysis",
+        "reason": "Currently pooled, unadjusted, and median-split."
+      },
+      {
+        "panel": "stage",
+        "label": "Stage Association",
+        "reason": "Still sensitive to coarse and cohort-specific stage encoding."
+      },
+      {
+        "panel": "druggability",
+        "label": "DGIdb Interaction Coverage",
+        "reason": "Interaction support is not equivalent to breast cancer clinical actionability."
+      }
+    ]
+  }
+}

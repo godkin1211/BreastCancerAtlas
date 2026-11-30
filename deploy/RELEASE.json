@@ -1,0 +1,21 @@
+{
+  "release": "20261111",
+  "platform": "linux/amd64",
+  "public_prefix": "/BreastCancerAtlas/",
+  "maximum_input_count": 200,
+  "default_host_port": 8080,
+  "tested_alternative_host_port": 5050,
+  "backend_image": "breast-cancer-atlas-backend:20261111",
+  "backend_image_id": "sha256:b9412e48226f7f517a4217fd0dd3bc956d2058d4dcfc312b8e27d9340673b853",
+  "web_image": "breast-cancer-atlas-web:20261111",
+  "web_image_id": "sha256:4b4919f3de84efb3d4fd898cc5fdf0a46c74de8a4c10bea3d5bf44943026ae82",
+  "proxy_contract": "External proxy preserves prefix. Web container strips it exactly once only when forwarding to private backend; encoded paths and query strings are retained.",
+  "verification": [
+    "Prefixed HTML, assets, favicon, API, Swagger, ReDoc and OpenAPI",
+    "Unprefixed API/docs/health return 404; canonical slash redirect preserves query",
+    "Forwarded HTTPS/Host redirects preserve external origin and prefix",
+    "Two-layer Nginx proxy smoke tests and browser multi-target workflow",
+    "200-input OpenAPI limits and rejection of 201 inputs",
+    "Host port 5050 works without rebuilding images"
+  ]
+}

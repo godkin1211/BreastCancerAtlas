@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CorrelationScatterResponse",
+  "type": "object",
+  "required": [
+    "request",
+    "cohort_definition",
+    "method",
+    "target_resolution",
+    "feature_name",
+    "feature_entity_type",
+    "x_label",
+    "y_label",
+    "r",
+    "n",
+    "points",
+    "trendline",
+    "diagnostics",
+    "warnings"
+  ],
+  "properties": {
+    "request": { "type": "object" },
+    "cohort_definition": { "type": "object" },
+    "method": { "type": "object" },
+    "target_resolution": { "type": "object" },
+    "feature_name": { "type": "string" },
+    "feature_entity_type": { "type": "string" },
+    "x_label": { "type": "string" },
+    "y_label": { "type": "string" },
+    "r": { "type": ["number", "null"] },
+    "n": { "type": "integer" },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sample_id", "x", "y", "dataset", "subtype", "stage", "is_most_influential"],
+        "properties": {
+          "sample_id": { "type": "string" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "dataset": { "type": "string" },
+          "subtype": { "type": ["string", "null"] },
+          "stage": { "type": ["string", "null"] },
+          "is_most_influential": { "type": "boolean" }
+        }
+      }
+    },
+    "trendline": { "type": "object" },
+    "diagnostics": {
+      "type": "object",
+      "required": [
+        "pearson_r",
+        "spearman_r",
+        "pearson_spearman_delta",
+        "max_leave_one_out_delta",
+        "most_influential_sample_id",
+        "pearson_without_most_influential",
+        "outlier_driven",
+        "rank_disagreement",
+        "leave_one_out_warning_threshold",
+        "rank_disagreement_warning_threshold",
+        "central_view"
+      ],
+      "properties": {
+        "pearson_r": { "type": ["number", "null"] },
+        "spearman_r": { "type": ["number", "null"] },
+        "pearson_spearman_delta": { "type": ["number", "null"] },
+        "max_leave_one_out_delta": { "type": ["number", "null"] },
+        "most_influential_sample_id": { "type": ["string", "null"] },
+        "pearson_without_most_influential": { "type": ["number", "null"] },
+        "outlier_driven": { "type": "boolean" },
+        "rank_disagreement": { "type": "boolean" },
+        "leave_one_out_warning_threshold": { "type": "number" },
+        "rank_disagreement_warning_threshold": { "type": "number" },
+        "central_view": {
+          "type": "object",
+          "required": [
+            "lower_quantile",
+            "upper_quantile",
+            "x_min",
+            "x_max",
+            "y_min",
+            "y_max",
+            "n",
+            "excluded_count",
+            "trendline"
+          ],
+          "properties": {
+            "lower_quantile": { "type": "number" },
+            "upper_quantile": { "type": "number" },
+            "x_min": { "type": "number" },
+            "x_max": { "type": "number" },
+            "y_min": { "type": "number" },
+            "y_max": { "type": "number" },
+            "n": { "type": "integer" },
+            "excluded_count": { "type": "integer" },
+            "trendline": { "type": "object" }
+          }
+        }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

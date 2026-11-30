@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BrowseSubtypeResponse",
+  "type": "object",
+  "required": ["request", "subtype_distributions", "expression", "dependency", "warnings"],
+  "properties": {
+    "request": { "type": "object" },
+    "subtype_distributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "source_key", "sample_kind", "total_count", "items"],
+        "properties": {
+          "source": { "type": "string" },
+          "source_key": { "type": "string" },
+          "sample_kind": { "type": "string" },
+          "total_count": { "type": "integer" },
+          "items": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    },
+    "expression": { "type": ["object", "null"] },
+    "dependency": { "type": ["object", "null"] },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

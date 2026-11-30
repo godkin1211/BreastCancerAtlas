@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "name": "erbb2_core",
+      "request": {
+        "target_type": "gene",
+        "target_items": ["ERBB2"],
+        "datasets": ["TCGA", "METABRIC"],
+        "subtype": "All",
+        "mutation_filters": {},
+        "correlation_method": "pearson",
+        "apply_subtype_to_ccle": true,
+        "include_full_results": true,
+        "top_n": 10
+      },
+      "expectations": {
+        "method_target_scoring": "gene_expression",
+        "patient_sample_floor": 2500,
+        "ccle_sample_floor": 30,
+        "patient_dataset_sample_floors": {"TCGA": 1000, "METABRIC": 1800},
+        "gene_positive_exact": ["GRB7", "STARD3", "PGAP3"],
+        "gene_positive_min_matches": 2,
+        "gene_positive_max_matched_fdr": 1e-40,
+        "pathway_positive_substrings": ["GRB7 events in ERBB2 signaling", "PLCG1 events in ERBB2 signaling"],
+        "pathway_positive_min_matches": 1,
+        "pathway_positive_max_matched_fdr": 1e-20,
+        "drug_negative_substrings": ["POZIOTINIB"],
+        "drug_negative_min_matches": 1,
+        "drug_negative_max_matched_fdr": 0.05,
+        "per_dataset_gene_positive_exact": ["GRB7", "STARD3", "PGAP3"],
+        "per_dataset_gene_positive_min_matches": 1,
+        "per_dataset_gene_min_r_exact": {
+          "TCGA": {"GRB7": 0.8, "STARD3": 0.7},
+          "METABRIC": {"GRB7": 0.8, "STARD3": 0.7}
+        },
+        "replicated_gene_exact": ["GRB7", "STARD3", "PGAP3"],
+        "replicated_gene_min_matches": 1,
+        "per_dataset_subtype_orderings": [
+          {"higher": "HER2", "lower": "LumA"},
+          {"higher": "HER2", "lower": "Basal-like"}
+        ]
+      }
+    },
+    {
+      "name": "esr1_core",
+      "request": {
+        "target_type": "gene",
+        "target_items": ["ESR1"],
+        "datasets": ["TCGA", "METABRIC"],
+        "subtype": "All",
+        "mutation_filters": {},
+        "correlation_method": "pearson",
+        "apply_subtype_to_ccle": true,
+        "include_full_results": true,
+        "top_n": 10
+      },
+      "expectations": {
+        "method_target_scoring": "gene_expression",
+        "patient_sample_floor": 2500,
+        "ccle_sample_floor": 30,
+        "patient_dataset_sample_floors": {"TCGA": 1000, "METABRIC": 1800},
+        "gene_positive_exact": ["GATA3", "FOXA1", "CA12"],
+        "gene_positive_min_matches": 2,
+        "gene_positive_max_matched_fdr": 1e-40,
+        "pathway_positive_substrings": ["ESR-mediated signaling", "RUNX1 regulates estrogen receptor mediated transcription"],
+        "pathway_positive_min_matches": 1,
+        "pathway_positive_max_matched_fdr": 1e-20,
+        "per_dataset_gene_positive_exact": ["GATA3", "FOXA1", "CA12"],
+        "per_dataset_gene_positive_min_matches": 1,
+        "per_dataset_gene_min_r_exact": {
+          "TCGA": {"GATA3": 0.5, "FOXA1": 0.6},
+          "METABRIC": {"GATA3": 0.5, "FOXA1": 0.6}
+        },
+        "per_dataset_pathway_min_r_substrings": {
+          "TCGA": {"ESR-mediated signaling": 0.5},
+          "METABRIC": {"ESR-mediated signaling": 0.5}
+        },
+        "replicated_gene_exact": ["GATA3", "FOXA1", "CA12"],
+        "replicated_gene_min_matches": 1,
+        "per_dataset_subtype_orderings": [
+          {"higher": "LumA", "lower": "Basal-like"},
+          {"higher": "LumB", "lower": "Basal-like"}
+        ]
+      }
+    },
+    {
+      "name": "mki67_proliferation",
+      "request": {
+        "target_type": "gene",
+        "target_items": ["MKI67"],
+        "datasets": ["TCGA", "METABRIC"],
+        "subtype": "All",
+        "mutation_filters": {},
+        "correlation_method": "pearson",
+        "apply_subtype_to_ccle": true,
+        "include_full_results": true,
+        "top_n": 10
+      },
+      "expectations": {
+        "method_target_scoring": "gene_expression",
+        "patient_sample_floor": 2500,
+        "patient_dataset_sample_floors": {"TCGA": 1000, "METABRIC": 1800},
+        "gene_positive_exact": ["CKAP2L", "KIF4A", "ASPM", "CEP55", "KIF20A"],
+        "gene_positive_min_matches": 2,
+        "gene_positive_max_matched_fdr": 1e-40,
+        "pathway_positive_substrings": ["Mitotic G2-G2-M phases", "Mitotic Prometaphase", "PLK1 signaling events", "Kinesins"],
+        "pathway_positive_min_matches": 2,
+        "pathway_positive_max_matched_fdr": 1e-20,
+        "per_dataset_pathway_positive_substrings": ["Cell cycle - Homo sapiens (human)", "PLK1 signaling events", "Mitotic G2-G2-M phases", "Mitotic Prometaphase"],
+        "per_dataset_pathway_positive_min_matches": 1,
+        "per_dataset_subtype_orderings": [
+          {"higher": "Basal-like", "lower": "LumA"},
+          {"higher": "LumB", "lower": "LumA"}
+        ]
+      }
+    },
+    {
+      "name": "luminal_signature",
+      "request": {
+        "target_type": "signature",
+        "target_items": ["ESR1", "PGR", "FOXA1"],
+        "datasets": ["TCGA", "METABRIC"],
+        "subtype": "All",
+        "mutation_filters": {},
+        "correlation_method": "pearson",
+        "apply_subtype_to_ccle": true,
+        "include_full_results": true,
+        "top_n": 10
+      },
+      "expectations": {
+        "method_target_scoring": "ssgsea_like_signature",
+        "patient_sample_floor": 2500,
+        "ccle_sample_floor": 30,
+        "patient_dataset_sample_floors": {"TCGA": 1000, "METABRIC": 1800},
+        "gene_positive_exact": ["GATA3", "MYB", "CA12"],
+        "gene_positive_min_matches": 2,
+        "gene_positive_max_matched_fdr": 1e-20,
+        "pathway_positive_substrings": ["ESR-mediated signaling", "RUNX1 regulates estrogen receptor mediated transcription", "GABA shunt"],
+        "pathway_positive_min_matches": 1,
+        "pathway_positive_max_matched_fdr": 1e-20,
+        "per_dataset_gene_positive_exact": ["GATA3", "MYB", "CA12"],
+        "per_dataset_gene_positive_min_matches": 1,
+        "per_dataset_pathway_min_r_substrings": {
+          "TCGA": {"ESR-mediated signaling": 0.6},
+          "METABRIC": {"ESR-mediated signaling": 0.6}
+        },
+        "replicated_gene_exact": ["GATA3", "MYB", "CA12"],
+        "replicated_gene_min_matches": 1,
+        "require_all_patient_target_items_per_dataset": true,
+        "per_dataset_subtype_orderings": [
+          {"higher": "LumA", "lower": "Basal-like", "min_margin": 0.2},
+          {"higher": "LumB", "lower": "Basal-like", "min_margin": 0.2}
+        ]
+      }
+    }
+  ]
+}

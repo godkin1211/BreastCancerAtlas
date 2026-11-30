@@ -1,0 +1,83 @@
+name: breast-cancer-atlas
+
+services:
+  backend:
+    image: breast-cancer-atlas-backend:${BCDB_IMAGE_TAG:-20261111}
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.backend
+      args:
+        APP_UID: ${BCDB_UID:-1000}
+        APP_GID: ${BCDB_GID:-1000}
+    restart: unless-stopped
+    init: true
+    # Trust proxy headers only because this backend is private to the Compose network.
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--root-path", "/BreastCancerAtlas", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    environment:
+      BCDB_DATA_DIR: /app/data
+      BCDB_PROCESSED_DIR: /app/artifacts
+      BCDB_SEMANTIC_DIR: /app/semantic
+      BCDB_DEPLOYMENT_MODE: docker-compose
+      BCDB_SURVIVAL_CACHE_PATH: /cache/survival_results.sqlite3
+      BCDB_DISABLE_ANALYSIS_CACHE: "true"
+      BCDB_CORS_ORIGINS: ${BCDB_CORS_ORIGINS:-http://localhost:8080}
+      BCDB_CACHE_MAX_ENTRIES: ${BCDB_CACHE_MAX_ENTRIES:-64}
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    volumes:
+      - type: bind
+        source: ${BCDB_DEPLOY_DATA_DIR:-./data}
+        target: /app/data
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${BCDB_DEPLOY_ARTIFACTS_DIR:-./artifacts}
+        target: /app/artifacts
+        read_only: true
+        bind:
+          create_host_path: false
+      - analysis-cache:/cache
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 180s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  web:
+    image: breast-cancer-atlas-web:${BCDB_IMAGE_TAG:-20261111}
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${BCDB_BIND_ADDRESS:-127.0.0.1}:${BCDB_HTTP_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/BreastCancerAtlas/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  analysis-cache:

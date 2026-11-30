@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SurvivalResponse",
+  "type": "object",
+  "required": ["request", "cohort_definition", "data_sources", "method", "result", "warnings"],
+  "properties": {
+    "request": { "type": "object" },
+    "cohort_definition": { "type": "object" },
+    "data_sources": { "type": "array", "items": { "type": "string" } },
+    "method": { "type": "object" },
+    "result": {
+      "type": "object",
+      "required": ["threshold", "high_group_n", "low_group_n", "log_rank_p_value", "curves", "confidence"],
+      "properties": {
+        "threshold": { "type": "number" },
+        "high_group_n": { "type": "integer" },
+        "low_group_n": { "type": "integer" },
+        "high_group_events": { "type": "integer" },
+        "low_group_events": { "type": "integer" },
+        "event_count": { "type": "integer" },
+        "log_rank_p_value": { "type": "number" },
+        "hazard_ratio": { "type": ["number", "null"] },
+        "hazard_ratio_ci": {
+          "type": "array",
+          "items": { "type": ["number", "null"] },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "curves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "points"],
+            "properties": {
+              "label": { "type": "string" },
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["time", "survival_probability"],
+                  "properties": {
+                    "time": { "type": "number" },
+                    "survival_probability": { "type": "number" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "confidence": {
+          "type": "object",
+          "required": ["level", "reasons"],
+          "properties": {
+            "level": { "enum": ["high", "medium", "low"] },
+            "reasons": { "type": "array", "items": { "type": "string" } },
+            "sample_count": { "type": ["integer", "null"] },
+            "top_fdr": { "type": ["number", "null"] }
+          }
+        }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

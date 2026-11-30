@@ -1,0 +1,20 @@
+.source-network { min-width: 0; }
+.source-network__sources, .source-network__stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.source-network__sources .toggle-button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; }
+.source-network__sources small { font-size: .72rem; font-weight: 500; }
+.source-network__type { display: flex; flex-direction: column; gap: 5px; padding: 12px 16px; border-bottom: 1px solid #d8e0e8; }
+.source-network__type strong { font-size: .95rem; color: #254d5a; }
+.source-network__type span { font-size: .8rem; color: #536879; line-height: 1.5; }
+.source-network__controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.source-network__controls label { display: flex; flex-direction: column; gap: 7px; font-size: .85rem; font-weight: 650; min-width: 0; }
+.source-network__controls select { min-width: 0; }
+.source-network__stats, .source-network__legend { color: #536879; font-size: .82rem; line-height: 1.6; }
+.source-network__canvas { border: 1px solid #d8e0e8; border-radius: 8px; margin: 12px 0; background: #fbfdff; }
+.source-network__canvas svg { display: block; width: 100%; height: auto; }
+.source-network__node, .source-network__edge-hit { cursor: pointer; }
+.source-network__node:focus-visible circle { stroke: #cc743a; stroke-width: 4px; }
+.source-network__edge-hit:focus-visible { stroke: #cc743a; stroke-width: 4px; }
+.source-network__details { margin-top: 14px; }
+.source-network__details summary { cursor: pointer; font-weight: 650; padding: 10px 0; }
+.source-network__details .table-wrap { max-height: 440px; overflow: auto; }
+@media (max-width: 480px) { .source-network__controls { grid-template-columns: minmax(0, 1fr); } }

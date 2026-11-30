@@ -1,0 +1,20 @@
+FROM python:3.12-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+ARG APP_UID=1000
+ARG APP_GID=1000
+RUN groupadd --gid ${APP_GID} atlas && useradd --uid ${APP_UID} --gid ${APP_GID} --no-create-home atlas \
+    && mkdir /cache && chown atlas:atlas /cache
+COPY app ./app
+COPY semantic ./semantic
+COPY scripts/check_deployment.py ./scripts/check_deployment.py
+COPY deploy/runtime-files.json ./deploy/runtime-files.json
+COPY deploy/backend-entrypoint.sh /usr/local/bin/atlas-entrypoint
+RUN chmod 755 /usr/local/bin/atlas-entrypoint && chmod -R a+rX /app
+ENV MPLCONFIGDIR=/tmp/matplotlib
+USER atlas
+EXPOSE 8000
+ENTRYPOINT ["atlas-entrypoint"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence Annotation Response",
+  "type": "object",
+  "required": ["request", "genes", "drugs", "sources", "interpretation", "warnings"],
+  "properties": {
+    "request": { "type": "object" },
+    "genes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gene_symbol", "prognosis", "drug_relevance"],
+        "properties": {
+          "gene_symbol": { "type": "string" },
+          "prognosis": { "type": "object" },
+          "drug_relevance": { "type": "object" }
+        }
+      }
+    },
+    "drugs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["query_name", "fda_status", "fda_approved"],
+        "properties": {
+          "query_name": { "type": "string" },
+          "fda_status": { "enum": ["verified_approved", "not_verified"] },
+          "fda_approved": { "type": ["boolean", "null"] }
+        }
+      }
+    },
+    "sources": { "type": "object" },
+    "interpretation": { "type": "object" },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

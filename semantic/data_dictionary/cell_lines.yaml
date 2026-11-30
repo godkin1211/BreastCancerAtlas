@@ -1,0 +1,13 @@
+entities:
+  cell_line_id:
+    description: DepMap cell line identifier used across expression and drug sensitivity matrices.
+    dtype: string
+  raw_subtype:
+    description: Highest-resolution CCLE subtype descriptor retained from lineage annotations.
+    dtype: string
+  canonical_subtype:
+    description: Harmonized subtype label for joint filtering with patient cohorts.
+    dtype: categorical
+  drug_auc:
+    description: Drug sensitivity score where higher values indicate weaker sensitivity.
+    dtype: float

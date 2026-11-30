@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gene Set Analysis Request",
+  "type": "object",
+  "required": ["datasets", "target_items", "target_modality"],
+  "properties": {
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": { "enum": ["TCGA", "METABRIC"] }
+    },
+    "subtype": { "type": "string" },
+    "mutation_filters": {
+      "type": "object",
+      "properties": {
+        "TP53": { "enum": ["MUT", "WT"] },
+        "TP53_VARIANT_TYPE": {
+          "enum": ["Missense mutation", "Nonsense mutation", "Frameshift mutation", "Splice-site mutation", "In-frame indel", "Splice-region variant", "Silent mutation", "UTR / non-coding variant", "Other / unclassified variant"]
+        },
+        "TP53_FUNCTIONAL_EFFECT": {
+          "enum": ["Predicted protein-altering", "Predicted loss-of-function", "Other predicted protein-altering", "Non-protein-altering", "Uncertain functional effect"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "stage_filters": { "type": "object" },
+    "target_items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 200,
+      "items": { "type": "string" }
+    },
+    "target_modality": { "enum": ["gene_expression", "protein_expression"] },
+    "ccle_subtype": { "type": "string" },
+    "max_clusters": { "type": "integer", "minimum": 2, "maximum": 10 },
+    "similar_limit": { "type": "integer", "minimum": 3, "maximum": 30 },
+    "pathway_limit": { "type": "integer", "minimum": 5, "maximum": 50 },
+    "drug_limit": { "type": "integer", "minimum": 5, "maximum": 50 },
+    "min_shared_sensitive_genes": { "type": "integer", "minimum": 2 },
+    "min_target_genes": { "type": "integer", "minimum": 2 }
+  }
+}

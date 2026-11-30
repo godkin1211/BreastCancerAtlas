@@ -1,0 +1,75 @@
+:root {
+  color: #172331;
+  background: #f5f7fa;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.45;
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+#root {
+  width: min(1480px, calc(100vw - 32px));
+  margin: 24px auto 48px;
+}
+
+a {
+  color: inherit;
+}
+
+.fatal-error {
+  max-width: 680px;
+  margin: 12vh auto 0;
+  padding: 40px;
+  border: 1px solid #d9e0e7;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 18px 50px rgb(23 35 49 / 8%);
+}
+
+.fatal-error span {
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.fatal-error h1 {
+  margin: 12px 0;
+  font-size: clamp(1.65rem, 4vw, 2.4rem);
+}
+
+.fatal-error p {
+  color: #526170;
+}
+
+.fatal-error button {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #245f73;
+  cursor: pointer;
+}

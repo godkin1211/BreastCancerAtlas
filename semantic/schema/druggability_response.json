@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DruggabilityResponse",
+  "type": "object",
+  "required": ["request", "data_sources", "result", "warnings"],
+  "properties": {
+    "request": { "type": "object" },
+    "data_sources": { "type": "array", "items": { "type": "string" } },
+    "result": {
+      "type": "object",
+      "required": ["genes", "pathways", "summary"],
+      "properties": {
+        "genes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["gene_symbol", "has_interaction", "interaction_tier", "matched_drug_count"],
+            "properties": {
+              "gene_symbol": { "type": "string" },
+              "has_interaction": { "type": "boolean" },
+              "interaction_tier": { "type": "string" },
+              "matched_drug_count": { "type": "integer" },
+              "approved_antineoplastic_drug_count": { "type": "integer" },
+              "approved_drugs": { "type": "array", "items": { "type": "string" } },
+              "drugs": { "type": "array", "items": { "type": "string" } },
+              "interaction_types": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "pathways": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["pathway_name", "has_interaction", "interaction_tier", "matched_drug_count"],
+            "properties": {
+              "pathway_name": { "type": "string" },
+              "matched_genes": { "type": "array", "items": { "type": "string" } },
+              "has_interaction": { "type": "boolean" },
+              "interaction_tier": { "type": "string" },
+              "matched_drug_count": { "type": "integer" },
+              "approved_antineoplastic_drug_count": { "type": "integer" },
+              "drugs": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "genes_with_any_interaction_count",
+            "genes_with_approved_antineoplastic_count",
+            "pathways_with_any_interaction_count",
+            "pathways_with_approved_antineoplastic_count"
+          ],
+          "properties": {
+            "genes_with_any_interaction_count": { "type": "integer" },
+            "genes_with_approved_antineoplastic_count": { "type": "integer" },
+            "pathways_with_any_interaction_count": { "type": "integer" },
+            "pathways_with_approved_antineoplastic_count": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  }
+}

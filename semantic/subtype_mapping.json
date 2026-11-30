@@ -1,0 +1,28 @@
+{
+  "canonical_subtypes": ["LumA", "LumB", "HER2", "Basal-like", "Normal", "Unassigned/Unknown"],
+  "patient_rules": {
+    "TCGA": {
+      "BRCA_LumA": "LumA",
+      "BRCA_LumB": "LumB",
+      "BRCA_Her2": "HER2",
+      "BRCA_Basal": "Basal-like",
+      "BRCA_Normal": "Normal"
+    },
+    "METABRIC": {
+      "LumA": "LumA",
+      "LumB": "LumB",
+      "Her2": "HER2",
+      "Basal": "Basal-like",
+      "claudin-low": "Unassigned/Unknown",
+      "Normal": "Normal"
+    }
+  },
+  "cell_line_rules": {
+    "ERpos HER2neg or lineage_4=Luminal": "LumA",
+    "ERpos HER2pos or lineage_6=Luminal HER2 Amp": "LumB",
+    "ERneg HER2pos or lineage_4=HER2 or lineage_7=HER2+": "HER2",
+    "lineage_6 contains Basal": "Basal-like",
+    "ERneg HER2neg or lineage_4=TNBC without Basal lineage_6 support": "Unassigned/Unknown",
+    "otherwise": "Unassigned/Unknown"
+  }
+}

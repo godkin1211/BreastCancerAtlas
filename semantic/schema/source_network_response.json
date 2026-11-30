@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source-specific interaction network",
+  "type": "object",
+  "required": ["request", "query_genes", "source", "available", "status", "nodes", "edges", "partners", "total_partner_count", "eligible_partner_count", "shown_partner_count", "total_edge_count", "metric", "directed", "interpretation", "ranking", "warnings"],
+  "properties": {
+    "request": {"type": "object"},
+    "query_genes": {"type": "array", "minItems": 2, "maxItems": 200, "uniqueItems": true, "items": {"type": "string"}},
+    "source": {"enum": ["STRING", "IntAct", "ChIP-Atlas", "KnockTF", "RNAInter", "ENCORI", "NPInter"]},
+    "available": {"type": "boolean"},
+    "status": {"enum": ["ok", "no_matches", "unavailable"]},
+    "nodes": {"type": "array", "items": {"type": "object", "required": ["id", "is_input", "matched_query_count", "matched_queries"]}},
+    "edges": {"type": "array", "items": {
+      "type": "object",
+      "required": ["source", "target", "directed", "evidence_source", "score", "evidence_count", "detail", "source_role", "target_role"],
+      "properties": {"directed": {"type": "boolean"}, "score": {"type": ["number", "null"]}}
+    }},
+    "partners": {"type": "array"},
+    "total_partner_count": {"type": "integer", "minimum": 0},
+    "eligible_partner_count": {"type": "integer", "minimum": 0},
+    "shown_partner_count": {"type": "integer", "minimum": 0},
+    "total_edge_count": {"type": "integer", "minimum": 0},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  }
+}

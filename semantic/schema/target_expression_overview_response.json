@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TargetExpressionOverviewResponse",
+  "type": "object",
+  "required": ["request", "scope", "patient", "ccle", "method", "warnings"],
+  "properties": {
+    "request": { "type": "object" },
+    "scope": { "const": "all_subtypes_unfiltered" },
+    "patient": { "$ref": "#/$defs/panel" },
+    "ccle": { "$ref": "#/$defs/panel" },
+    "method": { "type": "object" },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "point": {
+      "type": "object",
+      "required": ["observation_id", "observation_label", "dataset", "subtype", "value"],
+      "properties": {
+        "observation_id": { "type": "string" },
+        "observation_label": { "type": "string" },
+        "dataset": { "type": "string" },
+        "subtype": { "type": "string" },
+        "value": { "type": "number" }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "required": ["available", "observation_type", "observation_count", "value_label", "points"],
+      "properties": {
+        "available": { "type": "boolean" },
+        "observation_type": { "enum": ["patient_sample", "cell_line"] },
+        "observation_count": { "type": "integer", "minimum": 0 },
+        "value_label": { "type": "string" },
+        "target_resolution": { "type": ["object", "null"] },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/point" } },
+        "unavailable_reason": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

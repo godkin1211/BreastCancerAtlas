@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence Annotation Request",
+  "type": "object",
+  "properties": {
+    "datasets": { "type": "array", "items": { "enum": ["TCGA", "METABRIC"] } },
+    "subtype": { "type": "string" },
+    "mutation_filters": {
+      "type": "object",
+      "properties": {
+        "TP53": { "enum": ["MUT", "WT"] },
+        "TP53_VARIANT_TYPE": {
+          "enum": ["Missense mutation", "Nonsense mutation", "Frameshift mutation", "Splice-site mutation", "In-frame indel", "Splice-region variant", "Silent mutation", "UTR / non-coding variant", "Other / unclassified variant"]
+        },
+        "TP53_FUNCTIONAL_EFFECT": {
+          "enum": ["Predicted protein-altering", "Predicted loss-of-function", "Other predicted protein-altering", "Non-protein-altering", "Uncertain functional effect"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "stage_filters": { "type": "object" },
+    "genes": { "type": "array", "maxItems": 200, "items": { "type": "string" } },
+    "drugs": { "type": "array", "maxItems": 500, "items": { "type": "string" } },
+    "target_modality": { "enum": ["gene_expression", "protein_expression"] },
+    "survival_endpoint": { "enum": ["OS", "DFS", "DSS", "PFS"] },
+    "prognostic_fdr_threshold": { "type": "number", "minimum": 0.001, "maximum": 0.25 }
+  }
+}
