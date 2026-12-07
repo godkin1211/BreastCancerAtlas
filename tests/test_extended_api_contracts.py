@@ -64,13 +64,13 @@ class ExtendedApiContractTests(unittest.TestCase):
                     [frame[feature].rename("feature"), frame[target].rename("target")],
                     axis=1,
                 ).dropna()
-                expected = paired["feature"].corr(paired["target"]) if len(paired) >= 5 else np.nan
+                expected = paired["feature"].corr(paired["target"], method="spearman") if len(paired) >= 5 else np.nan
                 if pd.isna(expected):
                     self.assertTrue(pd.isna(correlations.loc[feature, target]))
                 else:
                     self.assertAlmostEqual(correlations.loc[feature, target], expected, places=5)
                 self.assertEqual(counts.loc[feature, target], len(paired))
-        self.assertAlmostEqual(complete_correlations.loc["C", "A"], frame["C"].corr(frame["A"]), places=5)
+        self.assertAlmostEqual(complete_correlations.loc["C", "A"], frame["C"].corr(frame["A"], method="spearman"), places=5)
         self.assertEqual(complete_counts.loc["C", "A"], len(frame))
 
     def test_browse_subtype_response_matches_semantic_root(self) -> None:

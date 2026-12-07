@@ -2,7 +2,7 @@ name: breast-cancer-atlas
 
 services:
   backend:
-    image: breast-cancer-atlas-backend:${BCDB_IMAGE_TAG:-20261111}
+    image: breast-cancer-atlas-backend:${BCDB_IMAGE_TAG:-20261207}
     build:
       context: .
       dockerfile: deploy/Dockerfile.backend
@@ -58,7 +58,7 @@ services:
         max-file: "3"
 
   web:
-    image: breast-cancer-atlas-web:${BCDB_IMAGE_TAG:-20261111}
+    image: breast-cancer-atlas-web:${BCDB_IMAGE_TAG:-20261207}
     build:
       context: .
       dockerfile: deploy/Dockerfile.web

@@ -4,20 +4,20 @@
 DuckDB / Parquet 資料。DuckDB 是檔案型資料庫，不需要額外啟動 PostgreSQL/MySQL。
 所有 API 透過前端同一個網址存取，不需要修改遠端電腦的 IP 或重新編譯前端。
 
-## 20261111：固定前綴 /BreastCancerAtlas/
+## 20261207：固定前綴 /BreastCancerAtlas/
 
-新版前後端 images 為 breast-cancer-atlas-backend:20261111 與 breast-cancer-atlas-web:20261111，
+新版前後端 images 為 breast-cancer-atlas-backend:20261207 與 breast-cancer-atlas-web:20261207，
 支援最多 200 個輸入。完整部署 archive 含 images、data/artifacts，舊版部署包仍保留。
 公開頁面、assets、favicon、API、docs 與 OpenAPI 都位於 /BreastCancerAtlas/ 下。
 根路徑會轉至此前綴；未加前綴的 /api、/docs、/health 不對外提供。
 專案根 Compose 與 deploy/compose.env.example 預設標籤已更新；如既有 .env
-仍指定舊 BCDB_IMAGE_TAG，請改成 20261111。Docker 前綴固定，修改主機 port 不需要重建 image。
+仍指定舊 BCDB_IMAGE_TAG，請改成 20261207。Docker 前綴固定，修改主機 port 不需要重建 image。
 本機 Vite 開發模式仍預設 /，不影響既有 VM 開發服務。
 
 ## 在另一台電腦開啟完整部署包
 
-含 20261111 images 與執行期資料的完整檔名為
-`breast-cancer-atlas-docker-20261111-amd64.tar.gz`，快速步驟見 `deploy/QUICKSTART.md`。
+含 20261207 images 與執行期資料的完整檔名為
+`breast-cancer-atlas-docker-20261207-amd64.zip`，快速步驟見 `deploy/QUICKSTART.md`。
 
 先安裝 Docker Engine + Docker Compose v2，或 Docker Desktop（Linux containers）。
 建議先配置 4 CPU、16 GB RAM 與至少 25 GB 可用空間；這是起始配置建議，
@@ -25,7 +25,7 @@ DuckDB / Parquet 資料。DuckDB 是檔案型資料庫，不需要額外啟動 P
 每個 worker 都會重新載入 cohort matrices。
 
 ```bash
-tar -xzf breast-cancer-atlas-docker-20261111-amd64.tar.gz
+unzip breast-cancer-atlas-docker-20261207-amd64.zip
 cd breast-cancer-atlas
 sha256sum -c SHA256SUMS
 docker load -i docker-images.tar
@@ -38,7 +38,7 @@ Windows 可在 WSL2 內執行上述指令；macOS 可用 `shasum -a 256 -c SHA25
 取代 load/no-build 步驟，建置時需要網路。含 images 的部署包可在相同 CPU 架構離線啟動；
 Docker 必須預先安裝。API 文件的 Swagger UI 仍可能需要外部 CDN，網站分析本身不需要。
 
-預先建置 images 的 CPU 架構以 `docker image inspect breast-cancer-atlas-backend:20261111
+預先建置 images 的 CPU 架構以 `docker image inspect breast-cancer-atlas-backend:20261207
 --format '{{.Architecture}}'` 為準。本機驗證目標為 Linux x86_64 / amd64。
 Apple Silicon / ARM64 請使用有網路的原生 `docker compose build`，不要假設 amd64 image
 可直接原生執行；ARM64 build 尚未在本專案驗證。
@@ -118,8 +118,8 @@ docker compose down
 ```bash
 BCDB_UID=$(id -u) BCDB_GID=$(id -g) docker compose build
 mkdir -p releases
-docker image save -o releases/docker-images-20261111.tar breast-cancer-atlas-backend:20261111 breast-cancer-atlas-web:20261111
-python3 scripts/package_deployment.py --output releases/breast-cancer-atlas-docker-20261111-amd64.tar.gz --images releases/docker-images-20261111.tar
+docker image save -o releases/docker-images-20261207.tar breast-cancer-atlas-backend:20261207 breast-cancer-atlas-web:20261207
+python3 scripts/package_deployment.py --output releases/breast-cancer-atlas-docker-20261207-amd64.zip --images releases/docker-images-20261207.tar --review-dir releases/review-20261207
 ```
 
 若目標機可以連網建置，省略 `--images` 可以縮小部署包。

@@ -20,3 +20,4 @@
 **/__pycache__
 **/*.pyc
 **/.env*
+semantic/dataset_manifest.runtime.json

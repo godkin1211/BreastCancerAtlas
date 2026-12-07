@@ -171,6 +171,10 @@ Do not start it on ports already occupied by another service.
 
 ## Verification
 
+The [December 2026 Spearman validation and deployment guide](docs/spearman-validation-zh.md)
+documents the pairwise ranking method, the 61,146 METABRIC comparisons and
+4,635 evaluable PRISM tests, and commands to reproduce the checks.
+
 ### Source-only checks (no research dataset required)
 
 After installing the dependencies:

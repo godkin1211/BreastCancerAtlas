@@ -5,6 +5,7 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 from scripts.package_deployment import collect_files, package
@@ -59,6 +60,28 @@ class DockerDeploymentTests(unittest.TestCase):
             (root / 'deploy/runtime-files.json').write_text(json.dumps({'required': ['data/missing.csv'], 'optional': []}))
             with self.assertRaisesRegex(ValueError, 'Missing or unsafe'):
                 collect_files(root)
+
+    def test_zip_review_payloads_are_checksum_verified(self):
+        from scripts.package_deployment import REVIEW_FILES
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            review = root / "review"
+            review.mkdir()
+            for name in REVIEW_FILES:
+                (review / name).write_text(name)
+            (review / ".env").write_text("local-only")
+            output = root / "website.zip"
+            with patch("scripts.package_deployment.collect_files", return_value=[]):
+                package(root, output, review_dir=review)
+            with zipfile.ZipFile(output) as archive:
+                prefix = "breast-cancer-atlas/"
+                self.assertIsNone(archive.testzip())
+                entries = archive.read(prefix + "SHA256SUMS").decode().splitlines()
+                self.assertEqual(len(entries), len(REVIEW_FILES))
+                for row in entries:
+                    digest, name = row.split("  ", 1)
+                    self.assertEqual(hashlib.sha256(archive.read(prefix + name)).hexdigest(), digest)
+                self.assertNotIn(prefix + "review/.env", archive.namelist())
 
 
 if __name__ == '__main__':

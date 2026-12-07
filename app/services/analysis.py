@@ -22,6 +22,7 @@ from app.api.schemas import (
 )
 from app.core.config import settings
 from app.services.analysis_cache import analysis_response_cache
+from app.services.rank_correlation import pairwise_spearman
 from app.services.cache import TTLCache
 from app.services.data_loader import (
     M_STAGE_ORDER,
@@ -1744,25 +1745,25 @@ class AnalysisService:
         frame = matrix.loc[aligned_index]
         aligned_target = pd.to_numeric(target.loc[aligned_index], errors="coerce")
         if method == "spearman":
-            frame = frame.rank(axis=0, method="average", na_option="keep")
-            aligned_target = aligned_target.rank(method="average", na_option="keep")
+            rho, counts = pairwise_spearman(frame, aligned_target.to_frame(), min_pairs=3)
+            correlations, n = rho[:, 0], counts[:, 0]
+        else:
+            x = frame.to_numpy(dtype=np.float32, copy=False)
+            y = aligned_target.to_numpy(dtype=np.float32)
+            mask = np.isfinite(x) & np.isfinite(y)[:, None]
+            n = mask.sum(axis=0).astype(np.int32)
+            x_zero = np.where(mask, x, 0.0)
+            y_zero = np.where(mask, y[:, None], 0.0)
 
-        x = frame.to_numpy(dtype=np.float32, copy=False)
-        y = aligned_target.to_numpy(dtype=np.float32)
-        mask = np.isfinite(x) & np.isfinite(y)[:, None]
-        n = mask.sum(axis=0).astype(np.int32)
-        x_zero = np.where(mask, x, 0.0)
-        y_zero = np.where(mask, y[:, None], 0.0)
-
-        x_mean = x_zero.sum(axis=0) / np.maximum(n, 1)
-        y_mean = y_zero.sum(axis=0) / np.maximum(n, 1)
-        x_centered = x_zero - (x_mean * mask)
-        y_centered = y_zero - (y_mean * mask)
-        covariance = (x_centered * y_centered).sum(axis=0)
-        denominator = np.sqrt((x_centered**2).sum(axis=0) * (y_centered**2).sum(axis=0))
-        correlations = np.full(frame.shape[1], np.nan, dtype=np.float64)
-        valid_denominator = (denominator > 1e-12) & (n >= 3)
-        np.divide(covariance, denominator, out=correlations, where=valid_denominator)
+            x_mean = x_zero.sum(axis=0) / np.maximum(n, 1)
+            y_mean = y_zero.sum(axis=0) / np.maximum(n, 1)
+            x_centered = x_zero - (x_mean * mask)
+            y_centered = y_zero - (y_mean * mask)
+            covariance = (x_centered * y_centered).sum(axis=0)
+            denominator = np.sqrt((x_centered**2).sum(axis=0) * (y_centered**2).sum(axis=0))
+            correlations = np.full(frame.shape[1], np.nan, dtype=np.float64)
+            valid_denominator = (denominator > 1e-12) & (n >= 3)
+            np.divide(covariance, denominator, out=correlations, where=valid_denominator)
 
         p_values = np.full(frame.shape[1], np.nan, dtype=np.float64)
         valid = np.isfinite(correlations) & (n > 2)

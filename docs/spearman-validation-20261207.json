@@ -1,0 +1,84 @@
+{
+  "status": "passed",
+  "queries": [
+    "ESR1",
+    "PGR",
+    "FOXA1"
+  ],
+  "subtype": "All",
+  "mutation_filters": {},
+  "stage_filters": {},
+  "modality": "gene_expression",
+  "absolute_tolerance": 1e-10,
+  "python": "3.12.12",
+  "numpy": "2.5.1",
+  "pandas": "3.0.3",
+  "scipy": "1.18.0",
+  "input_sha256": {
+    "metabric_expression.parquet": "508e64cff7dc99bcde7008670d57ec0cb0ff30f2d52a7e2025c5041190464179",
+    "metabric_clinical.parquet": "9520ef24abbc15eb86176a82d117f376465c74c9fd8a9a99959ba2e86aa0c705",
+    "ccle_expression.parquet": "8d656be5103194233acc3d69cd0001af3d1e96a566708b9227dd8772af698170",
+    "ccle_drug_sensitivity.parquet": "9ff57e3f7e3ed26dd2f195704d8203d914d0b1a3521fd172c6886495bf29cfc1",
+    "ccle_metadata.parquet": "fb27fef39e046bc20d88e21a68fc1c207c3d1d31d1ac3179d0787066aa90357e"
+  },
+  "metabric": {
+    "samples": 1904,
+    "features": 20385,
+    "valid_pairs": 61146,
+    "max_abs_rho_error": 2.220446049250313e-16,
+    "total_shared": 1234,
+    "top12": [
+      "CCDC170",
+      "GATA3",
+      "AGR3",
+      "MYB",
+      "RUNDC1",
+      "IL6ST",
+      "RABEP1",
+      "CASC1",
+      "NAT1",
+      "TBC1D9",
+      "CA12",
+      "SLC39A6"
+    ]
+  },
+  "prism": {
+    "cell_lines": 30,
+    "drugs": 1546,
+    "attempted": 4638,
+    "valid": 4635,
+    "valid_per_query": {
+      "ESR1": 1545,
+      "FOXA1": 1545,
+      "PGR": 1545
+    },
+    "max_abs_errors": {
+      "rho": 2.220446049250313e-16,
+      "p": 4.440892098500626e-16,
+      "fdr": 1.9984014443252818e-15
+    },
+    "total_shared": 83,
+    "top20": [
+      "practolol (PRISM:BRD-A41304429-001-14-8)",
+      "paricalcitol (PRISM:BRD-K60585088-001-01-5)",
+      "dacarbazine (PRISM:BRD-K35520305-001-17-7)",
+      "nadifloxacin (PRISM:BRD-A24397426-001-10-4)",
+      "selamectin (PRISM:BRD-A58564983-001-04-6)",
+      "MRS-1220 (PRISM:BRD-K37618799-001-03-0)",
+      "ketoconazole (PRISM:BRD-A38350138-001-04-9)",
+      "CGS-15943 (PRISM:BRD-K49049886-001-08-7)",
+      "daclatasvir (PRISM:BRD-K82861010-001-02-5)",
+      "aminoglutethimide (PRISM:BRD-A25234499-001-19-1)",
+      "benzocaine (PRISM:BRD-K75466013-001-14-4)",
+      "lafutidine (PRISM:BRD-A67516570-001-02-8)",
+      "epinastine (PRISM:BRD-A98990573-003-01-3)",
+      "ACDPP (PRISM:BRD-K68633617-003-02-9)",
+      "gimeracil (PRISM:BRD-K35687421-001-02-5)",
+      "ubenimex (PRISM:BRD-K59574735-001-11-8)",
+      "anastrozole (PRISM:BRD-K52172416-001-11-4)",
+      "ciprofibrate (PRISM:BRD-A49358627-001-14-6)",
+      "JTC-801 (PRISM:BRD-K17705806-003-04-4)",
+      "k-strophanthidin (PRISM:BRD-A55312468-001-04-7)"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ TEST_MODULES = (
     "test_multi_target_limits",
     "test_prefix_deployment",
     "test_semantic_contracts",
+    "test_pairwise_spearman",
     "test_shared_tf",
     "test_shared_rbp",
     "test_survival_results",

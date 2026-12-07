@@ -11,6 +11,7 @@ from scipy.stats import hypergeom
 
 from app.api.schemas import GeneSetAnalysisRequest
 from app.services.analysis import analysis_service
+from app.services.rank_correlation import pairwise_spearman
 from app.services.data_loader import data_loader
 from app.services.relationships import relationship_service
 from app.services.shared_tf import shared_tf_evidence_service
@@ -38,7 +39,7 @@ class GeneSetAnalysisService:
             stage_filters=request.stage_filters,
             target_modality=request.target_modality,
         )
-        matrix = context["expression"].apply(pd.to_numeric, errors="coerce")
+        matrix = context["expression"].apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], np.nan)
         lookup = {str(column).upper(): str(column) for column in matrix.columns}
         resolved = [lookup[symbol] for symbol in requested if symbol in lookup]
         missing = [symbol for symbol in requested if symbol not in lookup]
@@ -178,7 +179,7 @@ class GeneSetAnalysisService:
         max_clusters: int,
         similar_limit: int,
     ) -> dict[str, Any]:
-        input_frame = matrix.loc[:, resolved]
+        input_frame = matrix.loc[:, resolved].replace([np.inf, -np.inf], np.nan)
         correlation = input_frame.corr(method="spearman", min_periods=MIN_PROFILE_SAMPLES)
         warnings: list[str] = []
         if correlation.isna().to_numpy().any():
@@ -187,7 +188,7 @@ class GeneSetAnalysisService:
             )
         correlation_values = correlation.fillna(0.0).clip(-1.0, 1.0).to_numpy(dtype=float, copy=True)
         np.fill_diagonal(correlation_values, 1.0)
-        correlation = pd.DataFrame(correlation_values, index=resolved, columns=resolved)
+        observed_distances = np.sqrt(2.0 * (1.0 - correlation.clip(-1, 1)))
         distance = np.sqrt(np.maximum(0.0, 2.0 * (1.0 - correlation_values)))
         np.fill_diagonal(distance, 0.0)
 
@@ -196,11 +197,10 @@ class GeneSetAnalysisService:
             max_clusters=max_clusters,
         )
         labels = self._ordered_cluster_labels(labels, tree)
-        ranked_matrix = matrix.rank(axis=0, method="average", na_option="keep")
-        ranked_inputs = ranked_matrix.loc[:, resolved]
+        ranked_inputs = input_frame.rank(method="average")
         standardized_inputs = self._standardize_columns(ranked_inputs)
         similar_features = self._direct_similar_features(
-            ranked_matrix=ranked_matrix,
+            matrix=matrix,
             targets=resolved,
             excluded=set(resolved),
             limit=similar_limit,
@@ -217,7 +217,7 @@ class GeneSetAnalysisService:
                         "feature_a": left,
                         "feature_b": right,
                         "rho": self._number(correlation.loc[left, right]),
-                        "distance": self._number(distance[left_index, right_index]),
+                        "distance": self._number(observed_distances.loc[left, right]),
                         "n": valid_n,
                     }
                 )
@@ -238,8 +238,10 @@ class GeneSetAnalysisService:
                 standardized_inputs.loc[:, members],
                 prototype,
             )
-            within_distances = cluster_distance[np.triu_indices(len(indices), k=1)]
-            mean_within_distance = float(np.mean(within_distances)) if within_distances.size else 0.0
+            measured = observed_distances.loc[members, members].to_numpy()
+            within_distances = measured[np.triu_indices(len(indices), k=1)]
+            within_distances = within_distances[np.isfinite(within_distances)]
+            mean_within_distance = float(np.mean(within_distances)) if within_distances.size else (0.0 if len(members) == 1 else None)
             clusters.append(
                 {
                     "cluster_id": int(cluster_id),
@@ -255,7 +257,7 @@ class GeneSetAnalysisService:
                         "name": resolved[int(global_index)],
                         "cluster_id": int(cluster_id),
                         "is_medoid": int(global_index) == medoid_index,
-                        "distance_to_medoid": self._number(distance[int(global_index), medoid_index]),
+                        "distance_to_medoid": self._number(observed_distances.loc[resolved[int(global_index)], medoid]),
                         "distance_to_prototype": self._number(distance_to_prototype[local_index]),
                     }
                 )
@@ -265,14 +267,13 @@ class GeneSetAnalysisService:
         for left_index, left_id in enumerate(cluster_ids):
             for right_id in cluster_ids[left_index + 1 :]:
                 prototype_rho = self._series_correlation(prototypes[left_id], prototypes[right_id])
-                prototype_rho = prototype_rho if prototype_rho is not None else 0.0
                 cluster_center_distances.append(
                     {
                         "cluster_a": left_id,
                         "cluster_b": right_id,
                         "prototype_rho": self._number(prototype_rho),
                         "prototype_distance": self._number(
-                            np.sqrt(max(0.0, 2.0 * (1.0 - prototype_rho)))
+                            np.sqrt(max(0.0, 2.0 * (1.0 - prototype_rho))) if prototype_rho is not None else None
                         ),
                     }
                 )
@@ -375,14 +376,14 @@ class GeneSetAnalysisService:
     def _direct_similar_features(
         self,
         *,
-        ranked_matrix: pd.DataFrame,
+        matrix: pd.DataFrame,
         targets: list[str],
         excluded: set[str],
         limit: int,
         entity_type: str,
     ) -> dict[str, Any]:
         correlations, counts = self._feature_target_correlations(
-            ranked_matrix,
+            matrix,
             targets,
         )
         normalized_excluded = {str(name).upper() for name in excluded}
@@ -524,81 +525,17 @@ class GeneSetAnalysisService:
 
     def _feature_target_correlations(
         self,
-        ranked_matrix: pd.DataFrame,
+        matrix: pd.DataFrame,
         targets: list[str],
         *,
         chunk_size: int = 2048,
     ) -> tuple[pd.DataFrame, pd.DataFrame]:
-        """Return exact pairwise Pearson correlations of ranks in memory-bounded batches."""
-
-        target_values = ranked_matrix.loc[:, targets].to_numpy(dtype=np.float32, copy=True)
-        target_mask = np.isfinite(target_values).astype(np.float32)
-        target_zero = np.where(target_mask > 0, target_values, 0.0)
-        target_squared = target_zero * target_zero
-        complete_targets = bool(np.all(target_mask > 0))
-        if complete_targets:
-            target_centered = target_values - target_values.mean(axis=0, keepdims=True)
-            target_sum_squares = (target_centered * target_centered).sum(axis=0)
-        correlation_chunks: list[np.ndarray] = []
-        count_chunks: list[np.ndarray] = []
-        for start in range(0, ranked_matrix.shape[1], chunk_size):
-            stop = min(start + chunk_size, ranked_matrix.shape[1])
-            feature_values = ranked_matrix.iloc[:, start:stop].to_numpy(
-                dtype=np.float32,
-                copy=True,
-            )
-            if complete_targets and bool(np.isfinite(feature_values).all()):
-                feature_centered = feature_values - feature_values.mean(axis=0, keepdims=True)
-                numerator = feature_centered.T @ target_centered
-                feature_sum_squares = (feature_centered * feature_centered).sum(axis=0)
-                denominator = np.sqrt(feature_sum_squares[:, None] * target_sum_squares[None, :])
-                chunk_correlations = np.full(numerator.shape, np.nan, dtype=np.float32)
-                np.divide(
-                    numerator,
-                    denominator,
-                    out=chunk_correlations,
-                    where=denominator > 1e-12,
-                )
-                correlation_chunks.append(np.clip(chunk_correlations, -1.0, 1.0))
-                count_chunks.append(
-                    np.full(numerator.shape, ranked_matrix.shape[0], dtype=np.int32)
-                )
-                continue
-            feature_mask = np.isfinite(feature_values).astype(np.float32)
-            feature_zero = np.where(feature_mask > 0, feature_values, 0.0)
-            pair_counts = feature_mask.T @ target_mask
-            safe_counts = np.maximum(pair_counts, 1.0)
-            feature_sums = feature_zero.T @ target_mask
-            target_sums = feature_mask.T @ target_zero
-            feature_square_sums = (feature_zero * feature_zero).T @ target_mask
-            target_square_sums = feature_mask.T @ target_squared
-            cross_sums = feature_zero.T @ target_zero
-            numerator = cross_sums - (feature_sums * target_sums / safe_counts)
-            feature_variance = feature_square_sums - (feature_sums * feature_sums / safe_counts)
-            target_variance = target_square_sums - (target_sums * target_sums / safe_counts)
-            denominator = np.sqrt(np.maximum(feature_variance * target_variance, 0.0))
-            chunk_correlations = np.full(pair_counts.shape, np.nan, dtype=np.float32)
-            valid = (pair_counts >= MIN_PROFILE_SAMPLES) & (denominator > 1e-12)
-            np.divide(
-                numerator,
-                denominator,
-                out=chunk_correlations,
-                where=valid,
-            )
-            correlation_chunks.append(np.clip(chunk_correlations, -1.0, 1.0))
-            count_chunks.append(pair_counts.astype(np.int32))
-
+        rho, counts = pairwise_spearman(
+            matrix, matrix.loc[:, targets], min_pairs=MIN_PROFILE_SAMPLES, chunk_size=chunk_size
+        )
         return (
-            pd.DataFrame(
-                np.vstack(correlation_chunks),
-                index=ranked_matrix.columns,
-                columns=targets,
-            ),
-            pd.DataFrame(
-                np.vstack(count_chunks),
-                index=ranked_matrix.columns,
-                columns=targets,
-            ),
+            pd.DataFrame(rho, index=matrix.columns, columns=targets),
+            pd.DataFrame(counts, index=matrix.columns, columns=targets),
         )
 
     def _pathway_enrichment_payload(
@@ -859,12 +796,11 @@ class GeneSetAnalysisService:
         self,
         profiles: pd.DataFrame,
         prototype: pd.Series,
-    ) -> list[float]:
+    ) -> list[float | None]:
         values = []
         for column in profiles.columns:
             correlation = self._series_correlation(profiles[column], prototype)
-            correlation = correlation if correlation is not None else 0.0
-            values.append(float(np.sqrt(max(0.0, 2.0 * (1.0 - correlation)))))
+            values.append(float(np.sqrt(max(0.0, 2.0 * (1.0 - correlation)))) if correlation is not None else None)
         return values
 
     def _column_correlations(

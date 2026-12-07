@@ -11,7 +11,7 @@ import duckdb
 from app.core.config import settings
 
 
-ANALYSIS_CACHE_SCHEMA_VERSION = "analysis-cache-v3"
+ANALYSIS_CACHE_SCHEMA_VERSION = "analysis-cache-v4"
 CACHEABLE_ENDPOINTS = {"correlation", "stage", "survival"}
 DATASET_ORDER = {"TCGA": 0, "METABRIC": 1}
 

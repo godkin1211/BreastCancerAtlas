@@ -1,4 +1,4 @@
-# 完整離線部署包 — 20261111 / Linux amd64
+# 完整離線部署包 — 20261207 / Linux amd64
 
 此完整 archive 包含支援最多 200 個輸入基因的網站、前後端 images、
 必要 data/、artifacts/（DuckDB、Parquet、來源 manifests）與 Compose 設定。
@@ -8,11 +8,11 @@
 在新的空目錄中解壓，避免混入舊 .env 或其他版本資料：
 
 ```bash
-tar -xzf breast-cancer-atlas-docker-20261111-amd64.tar.gz
+unzip breast-cancer-atlas-docker-20261207-amd64.zip
 cd breast-cancer-atlas
 sha256sum -c SHA256SUMS
 docker load -i docker-images.tar
-BCDB_IMAGE_TAG=20261111 docker compose up -d --no-build --pull never --wait --wait-timeout 600
+BCDB_IMAGE_TAG=20261207 docker compose up -d --no-build --pull never --wait --wait-timeout 600
 ```
 
 瀏覽器開啟 http://localhost:8080/BreastCancerAtlas/ 。macOS 可用 `shasum -a 256 -c SHA256SUMS`。
@@ -24,6 +24,8 @@ BCDB_IMAGE_TAG=20261111 docker compose up -d --no-build --pull never --wait --wa
 不要把來源資料掛載為可寫入，也不要在服務運作中改寫 relationships.duckdb。
 若沿用既有 cache volume，請確認 UID 1002 具有寫入權限。
 
+本版 Spearman 計算、逐組驗證與 Git patch 使用方式見 [中文操作說明](../docs/spearman-validation-zh.md)。
+
 ## 驗證與維運
 
 ### 改用主機 port 5050
@@ -31,7 +33,7 @@ BCDB_IMAGE_TAG=20261111 docker compose up -d --no-build --pull never --wait --wa
 複製 `deploy/compose.env.example` 成同層 `.env`，設定：
 
 ```dotenv
-BCDB_IMAGE_TAG=20261111
+BCDB_IMAGE_TAG=20261207
 BCDB_HTTP_PORT=5050
 BCDB_BIND_ADDRESS=127.0.0.1
 BCDB_CORS_ORIGINS=http://localhost:5050
